@@ -1,2 +1,6 @@
-# buscador-de-practicas
-Repositorio de respaldo del flujo de n8n del proyecto Buscador de Prácticas (Grupo 10).
+# Buscador de Prácticas – Flujo n8n
+
+Repositorio de respaldo del flujo de n8n.
+La documentación de instalación, uso y despliegue
+se encuentra entregada en el servidor académico.
+– Grupo 10.

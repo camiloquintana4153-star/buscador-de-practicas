@@ -1,0 +1,2604 @@
+{
+  "name": "Flujo Integrado",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 777823755,
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=777823755"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        240
+      ],
+      "id": "cea5e1d9-8ab2-4359-914c-3bff460b4085",
+      "name": "Obtener usuarios",
+      "executeOnce": true,
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "keyword",
+        "joinMode": "keepEverything",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1952,
+        320
+      ],
+      "id": "b4958ca5-ee87-4e49-ad09-e281eccea1e9",
+      "name": "Unir prácticas y usuarios",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const { oportunidades, nombre_user, keywords } = $('Loop Over Items3').first().json;\n\nfunction generarHTMLOportunidades(ops) {\n\n  let html = `<h2 class='compacto_abajo'>Nuevas Oportunidades Disponibles</h2>`;\n  \n  ops.forEach((op, index) => {\n    \n    html += `<div class='tarjeta'>\n      <h3>${index+1}. ${op.titulo}</h3>\n      <p>Empresa: ${op.empresa}<br>Ubicación: ${op.ubicacion}<br>Modalidad: ${op.modalidad}</p>\n      <p><strong>Resumen breve:</strong> ${op.resumen}</p>\n      <p><strong>Requisitos:</strong> ${op.requisitos}</p>\n      <p><strong>Enlace para aplicar:</strong> ${op.link}</p>\n    </div>`;\n  });\n  \n  return html;\n}\n\nconst htmlOportunidades = generarHTMLOportunidades(oportunidades);\nconst htmlCompleto = `<!DOCTYPE html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Reporte Semanal de Ofertas de Práctica</title>\n    <style>\n      body {\n        font-family: Roboto, sans-serif;\n        margin: 40px;\n        line-height: 1.6;\n        color: #444;\n      }\n      h1 {\n        color: #333;\n        border-bottom: 2px solid #007acc;\n        padding-bottom: 10px;\n      }\n      h2 {\n        color: #333;\n        margin-top: 30px;\n      }\n      h3 {\n        color: #444;\n      }\n      .highlight {\n        background-color: #f5faff;\n        padding: 15px;\n        border-left: 6px solid #506fad;\n        margin: 20px 0;\n      }\n      .compacto_arriba {\n        margin-top: 0;\n      }\n      .compacto_abajo {\n        margin-bottom: 5px;\n      }\n      .tarjeta {\n        background-color: #fff;\n        border-radius: 8px;\n        padding: 20px;\n        box-shadow: 0 2px 4px rgba(0,0,0,0.1);\n        border: 1px solid #e0e0e0;\n        margin: 10px 0;\n      }\n    </style>\n  </head>\n  <body>\n    <h1>Reporte Semanal de Ofertas de Práctica</h1>\n  \n    <h3 class='compacto_abajo'>Buenos días ${nombre_user}<br></h3>\n    <p class='compacto_arriba'><p class='compacto_arriba'>💡<strong>Ya puedes revisar las novedades</strong> en prácticas profesionales especialmente seleccionadas para ti sobre \"${keywords}\"</p>\n\n    ${htmlOportunidades}\n\n    <div class='highlight'>\n      <h2 class='compacto_arriba'>Consejos para Postular</h2>\n      <h3>Prepárate para el Éxito</h3>\n      <ul>\n        <li><strong>Actualiza tu CV</strong> - Incluye tus proyectos más recientes</li>\n        <li><strong>Practica entrevistas</strong> - La preparación es clave</li>\n        <li><strong>Personaliza cada aplicación</strong> - Investiga cada empresa</li>\n      </ul>\n    </div>\n    <p><strong>-> Para ver todas las ofertas de práctica de informática disponibles visita la lista completa <a href=\"https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=sharing\">aquí</a>.</strong></p>\n\n  </body>\n</html>`;\n\nreturn [{ json: { html: htmlCompleto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        320
+      ],
+      "id": "da67c432-9c0b-4913-96ba-8b74760272b1",
+      "name": "Generar HTML completo sin emojis"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2608,
+        304
+      ],
+      "id": "72798f71-82ec-4fb9-84d7-032364666390",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.stdout }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "empresa",
+              "description": "El nombre de la compañía, organización o institución que publica la oferta"
+            },
+            {
+              "name": "ubicacion",
+              "description": "Extrae la comuna, ciudad y región exacta del trabajo. IMPORTANTE: Si no encuentras la ubicación, debes escribir exactamente: \"No disponible\""
+            },
+            {
+              "name": "modalidad",
+              "description": "Identifica si la práctica es 'Presencial', 'Remota' o 'Híbrida'. Si no se menciona, pon 'No especificado'."
+            },
+            {
+              "name": "requisitos",
+              "description": "Un solo texto que resuma la lista de requisitos, habilidades y conocimientos solicitados. IMPORTANTE: el texto no debe incluir saltos de línea"
+            },
+            {
+              "name": "fecha_publicacion",
+              "description": "La fecha en que se publicó la oferta (ej. 'Hace 22 horas', '13 de octubre')."
+            },
+            {
+              "name": "resumen",
+              "description": "Un solo texto muy breve que resuma el puesto de trabajo. IMPORTANTE: el texto no debe incluir saltos de línea"
+            },
+            {
+              "name": "Titulo",
+              "description": "Extrae el titulo de la oferta, en caso de no encontrarlo inventar un titulo acorde a la oferta laboral"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm. Only extract relevant information from the text. ALWAYS try to extract a value for every attribute, even if you are only moderately confident. If an attribute value is impossible to find, then omit it. Extract all data from the provided HTML content."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        352
+      ],
+      "id": "8fd12a57-2cde-4923-8f3e-d2b8c84a65a4",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        416
+      ],
+      "id": "2c6bf55c-e247-45f6-b15f-0e6f4416e20c",
+      "name": "Wait4",
+      "webhookId": "df0141e3-6498-4b23-80b4-2e3cc26b6f86"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        336
+      ],
+      "id": "28336687-63c5-4e67-b208-9274b8b7a48d",
+      "name": "Limit para no gastar creditos (BORRAR DESPUES)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "### Cambios prácticos de testeo\nPara **evitar gastar créditos** de la IA Gemini se uso un límite.",
+        "height": 256,
+        "width": 256,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        240
+      ],
+      "id": "3e50e991-d975-4d41-aca3-f0bb55cd61f8",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2299844c-993d-474e-b610-09c8a67564a3",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "229affce-17d9-49ac-adb9-43216efca6b9",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "https://www.laborum.cl",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "8716d870-55ac-4147-8852-eddf130da21a",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "https://cl.computrabajo.com",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "7bc7baa6-28a7-4f0a-a626-d22ebf533ef3",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "https://www.trabajando.cl",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        560
+      ],
+      "id": "810607e7-765d-4562-852c-d09b3261c45f",
+      "name": "Filtrar errores"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61e41b65-a2fd-487b-8ba2-d4b6371b24eb",
+              "name": "titulo",
+              "value": "={{ $json.output.Titulo }}",
+              "type": "string"
+            },
+            {
+              "id": "804ca17e-da95-4d9b-b998-65a309c5a112",
+              "name": "ubicacion",
+              "value": "={{ $json.output.ubicacion }}",
+              "type": "string"
+            },
+            {
+              "id": "a5754246-b812-4285-aff1-392aac60aa21",
+              "name": "empresa",
+              "value": "={{ $json.output.empresa }}",
+              "type": "string"
+            },
+            {
+              "id": "e599abb6-2d92-467b-a603-3727214e70f9",
+              "name": "fecha_publicacion",
+              "value": "={{ $json.output.fecha_publicacion }}",
+              "type": "string"
+            },
+            {
+              "id": "1683995a-a33d-4719-9cb4-dba3e301902f",
+              "name": "modalidad",
+              "value": "={{ $json.output.modalidad }}",
+              "type": "string"
+            },
+            {
+              "id": "96e384d3-5399-4f85-a609-a7a2a65d5724",
+              "name": "link_postulacion",
+              "value": "={{ $('Loop Over Items Extraer info').item.json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "5b21e37f-4196-4c6c-a80f-83a1adb7c695",
+              "name": "requisitos",
+              "value": "={{ $json.output.requisitos }}",
+              "type": "string"
+            },
+            {
+              "id": "79006656-2c26-4aa3-a5b0-b4328ef79427",
+              "name": "resumen",
+              "value": "={{ $json.output.resumen }}",
+              "type": "string"
+            },
+            {
+              "id": "f8f84180-2767-40f9-a977-4a8bae9c018a",
+              "name": "keyword",
+              "value": "={{ $('Loop Over Items Extraer info').item.json.keyword\n  .replace(\"practica\", \"\")\n  .replaceAll(\"-\", \" \")\n  .replaceAll(\"%20\", \" \")\n  .replaceAll(\"+\", \" \")\n  .trim()\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        352
+      ],
+      "id": "234d3da2-0651-4629-a0cc-45d0f3695945",
+      "name": "Mapear datos"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Registro (sucio)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Titulo": "={{ $json.titulo }}",
+            "Ubicación": "={{ $json.ubicacion }}",
+            "Empresa": "={{ $json.empresa }}",
+            "Modalidad": "={{ $json.modalidad }}",
+            "Link": "={{ $json.link_postulacion }}",
+            "Requisitos": "={{ $json.requisitos }}",
+            "Resumen_breve": "={{ $json.resumen }}",
+            "Fecha_publicación": "={{ $json.fecha_publicacion }}",
+            "Keyword": "={{ $json.keyword }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Titulo",
+              "displayName": "Titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Modalidad",
+              "displayName": "Modalidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ubicación",
+              "displayName": "Ubicación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resumen_breve",
+              "displayName": "Resumen_breve",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Requisitos",
+              "displayName": "Requisitos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha_publicación",
+              "displayName": "Fecha_publicación",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Keyword",
+              "displayName": "Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        320
+      ],
+      "id": "205fe8b5-48fe-44e4-911a-4a3e649fa0a4",
+      "name": "Almacenar prácticas",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Importante\n### Información de la cuenta de Google\nNombre: Buscador de Prácticas\nCorreo: buscadordepracticas@gmail.com\nContraseña: practica2025\n\"Fecha de nacimiento\": 15 nov 2000\n### Información de la API de Google (Sheets, Drive)\nService-Acocount-Email: buscador-de-practicas@buscador-de-practicas-478400.iam.gserviceaccount.com\nService-Account-ID: 100387692347616891684\nID Cliente: 712793178904-7qlbklrsupu548g30hi2go2ma0stgkoq.apps.googleusercontent.com\nSecreto: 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\n### Información del modelo de IA de Google\nPlan: Gratuito (250 peticiones al día)\nClave de API Gemini: AIzaSyBlWSDPYYam-KM6uXa-O0qO6KdTHnUCItY\n### Información de PDF Generator API\nCorreo: buscadordepracticas@gmail.com\nAPI Key: dfab5bad2863726ce91d16c6a399d492dc3311be4a5e5fe83fbb697a864e921f\nSecret: 5256a77b0657924f956ec330c2b32075a1a43b1cd8ecebb21c63f6afdd5c88e6\nPlan: Sandbox (2500 créditos al mes, gratis)\nExpira: 16/12/2025",
+        "height": 528,
+        "width": 656,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1024,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "3dbbb223-5287-4329-9fc5-93430ce120c6",
+      "name": "Sticky Note27"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "formulario-usuario",
+        "options": {
+          "responseData": "<!DOCTYPE html> <html lang=\"es\"> <head>     <meta charset=\"UTF-8\">     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">     <title>Confirmación de Envío</title>     <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap\" rel=\"stylesheet\">     <style>         * {             margin: 0;             padding: 0;             box-sizing: border-box;         }          body {             font-family: 'Inter', sans-serif; /* Usando Inter por defecto */             background: linear-gradient(135deg, #003366 0%, #001a33 100%);             min-height: 100vh;             display: flex;             justify-content: center;             align-items: center;             padding: 20px;         }          .container {             background: white;             padding: 40px;             border-radius: 15px;             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);             width: 100%;             max-width: 450px;             text-align: center;         }          h1 {             color: #003366;             margin-bottom: 20px;             font-size: 28px;             font-weight: 700;         }          .mensaje {             margin-top: 20px;             padding: 20px;             border-radius: 10px;             text-align: center;             font-weight: 600;             line-height: 1.5;         }          .mensaje.exito {             background-color: #d4edda; /* Fondo Verde */             color: #155724; /* Texto Verde Oscuro */             border: 1px solid #c3e6cb; /* Borde Verde */             box-shadow: 0 4px 15px rgba(21, 87, 36, 0.1);         }          .mensaje .titulo-exito {             font-size: 1.5em;             margin-bottom: 10px;         }          .mensaje .descripcion {             font-size: 1em;             font-weight: 400;             color: #155724; /* Mantiene el color verde para el texto de seguimiento */         }          /* Estilos de Icono para toque visual */         .icon-check {             display: block;             margin: 0 auto 15px;             width: 50px;             height: 50px;             color: #155724;             fill: currentColor;         }          /* Removiendo estilos no utilizados de la plantilla original (input/button) para limpiar el CSS */     </style> </head> <body>      <div class=\"container\">         <!-- Icono de confirmación SVG (Añade un toque moderno) -->         <svg class=\"icon-check\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">             <path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z\"/>         </svg>          <h1>Confirmación de Postulación</h1>          <div class=\"mensaje exito\">             <p class=\"titulo-exito\">Datos enviado con exito</p>             <p class=\"descripcion\">                 Pronto recibirás ofertas de práctica laboral a las que podrás postular, estate atento a tu correo.             </p>         </div>              </div>  </body> </html>"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        112,
+        880
+      ],
+      "id": "a8e60d18-f0d6-4ea9-bac1-9f8bf8507721",
+      "name": "Webhook formulario de usuario",
+      "webhookId": "7c37f9e0-b3b7-4ba9-ae5d-a098e2be921a"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -3632,
+        576
+      ],
+      "id": "75a06a3b-0e7b-46d8-8ae4-e181bc538d7f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "conversion",
+        "htmlContent": "={{ $json.html }}",
+        "filename": "Reporte_ofertas_semanales",
+        "conversionOptions": {
+          "conversionOutput": "file"
+        }
+      },
+      "type": "@pdfgeneratorapi/n8n-nodes-pdf-generator-api.pdfGeneratorApi",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        320
+      ],
+      "id": "1a779404-7cbc-469b-877a-0b286271c255",
+      "name": "Convert HTML content to PDF",
+      "credentials": {
+        "pdfGeneratorApi": {
+          "id": "LagUP9cCCo8HwCIM",
+          "name": "PDF Generator account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "=cd /home/node && node -e \"\nconst puppeteer = require('puppeteer');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    headless: true,\n    executablePath: '/usr/bin/chromium-browser',\n    args: [\n      '--no-sandbox',\n      '--disable-setuid-sandbox',\n      '--disable-dev-shm-usage',\n      '--disable-blink-features=AutomationControlled',\n    ]\n  });\n  \n  const page = await browser.newPage();\n\n  // Establece un User-Agent de navegador real\n  await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');\n\n  // Evita que el sitio detecte Puppeteer\n  await page.evaluateOnNewDocument(() => {\n    Object.defineProperty(navigator, 'webdriver', { get: () => false });\n  });\n\n  const url = 'https://www.laborum.cl/empleos-busqueda-{{ $json.keyword }}.html?page={{ $json.page }}';\n\n  try {\n    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });\n    \n    // Obtener el HTML de la página\n    const html = await page.content();\n    console.log(html);\n    \n  } catch (error) {\n    console.error('Error:', error.message);\n    process.exitCode = 1;\n  } finally {\n    await browser.close();\n  }\n})();\n\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        240
+      ],
+      "id": "c75cab6d-f2fd-493c-beb7-0c777d6969f0",
+      "name": "HTTP Request Laborum"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const keywords = $json.body.keywords\n  .toLowerCase()\n  .normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\")\n  .trim();\n\nconst nombre = $json.body.nombre\n  .replace(/\\s+/g, \" \")\n  .trim();\n\nconst email = $json.body.email\n  .trim();\n\nreturn {\n  json: {\n    nombre,\n    email,\n    keywords\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        880
+      ],
+      "id": "dfd155a4-313d-417f-8dda-db750082425b",
+      "name": "Formato base de datos"
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = $input.first().json.keywords;\n\nconst formatted = keywords.map(k =>\n  \"practica-\" + k.replace(/\\s+/g, \"-\")\n);\n\nreturn [{ json: { keywords: formatted }}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3056,
+        576
+      ],
+      "id": "4316a5f7-adc3-469d-a72c-b6d75df22f6c",
+      "name": "Formato Laborum y Computrabajo"
+    },
+    {
+      "parameters": {
+        "command": "=cd /home/node && node -e \"\nconst puppeteer = require('puppeteer');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    headless: true,\n    executablePath: '/usr/bin/chromium-browser',\n    args: [\n      '--no-sandbox',\n      '--disable-setuid-sandbox',\n      '--disable-dev-shm-usage',\n      '--disable-blink-features=AutomationControlled',\n    ]\n  });\n  \n  const page = await browser.newPage();\n\n  // Establece un User-Agent de navegador real\n  await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');\n\n  // Evita que el sitio detecte Puppeteer\n  await page.evaluateOnNewDocument(() => {\n    Object.defineProperty(navigator, 'webdriver', { get: () => false });\n  });\n\n  const url = 'https://cl.computrabajo.com/trabajo-de-{{ $json.keyword }}?p={{ $json.page }}';\n\n  try {\n    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });\n    \n    // Obtener el HTML de la página\n    const html = await page.content();\n    console.log(html);\n    \n  } catch (error) {\n    console.error('Error:', error.message);\n    process.exitCode = 1;\n  } finally {\n    await browser.close();\n  }\n})();\n\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        464
+      ],
+      "id": "2c32a730-961b-4b21-ae14-7b5fc5dcf61d",
+      "name": "HTTP Request Computrabajo"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "stdout",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "url",
+              "cssSelector": "={{ $('Loop Over Items Laborum').item.json.css_selector }}",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -1824,
+        240
+      ],
+      "id": "ce71f77b-718f-4522-8ec6-e1ad257a8788",
+      "name": "Extraer links Laborum",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "stdout",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "url",
+              "cssSelector": "={{ $('Loop Over Items Computrabajo').item.json.css_selector }}",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -1824,
+        464
+      ],
+      "id": "f7ce25fe-f08a-4645-bf3b-00173a4a0901",
+      "name": "Extraer links Computrabajo",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Configurar búsqueda Laborum').item.json.delay }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        240
+      ],
+      "id": "7e657ccb-e756-4ace-bc64-b5c7eb638c66",
+      "name": "Wait Laborum",
+      "webhookId": "b08deadd-711e-4c0d-a547-ca396860ba40",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 777823755,
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=777823755"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3424,
+        576
+      ],
+      "id": "141a78a3-129d-4a5e-94fb-552662919345",
+      "name": "Obtener keywords",
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allKeywords = [];\n\nfor (const item of $input.all()) {\n  const keywords = item.json.Keywords;\n\n  const keywordArray = keywords\n    .split(',')\n    .map(k => k.trim())\n    .filter(k => k.length > 0);\n\n  allKeywords.push(...keywordArray);\n}\n\nconst uniqueKeywords = [...new Set(allKeywords)];\n\nreturn [\n  {\n    json: {\n      keywords: uniqueKeywords\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3232,
+        576
+      ],
+      "id": "c06e8137-c8f9-4723-8f9b-41f192571191",
+      "name": "Separar y crear array keywords",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const userAgents = [\n  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'\n];\nconst maxPages = 2;\nconst keywords = $('Formato Laborum y Computrabajo').first().json.keywords;\nconst css_selector = 'a.sc-cHSUfg.euysHN';\nconst pages = [];\n\nfor (let i = 0; i < keywords.length; i++) {\n  var keyword = keywords[i];\n  \n  for (let j = 1; j <= maxPages; j++) {\n    var randomUserAgent = userAgents[Math.floor(Math.random() * userAgents.length)];\n    var delay = (Math.floor(Math.random() * 3000) + 2000) / 1000;\n    \n    pages.push({\n      json: {\n        randomUserAgent,\n        delay,\n        keyword,\n        page: j,\n        css_selector\n      }\n    });\n  }\n}\n\nreturn pages;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2416,
+        224
+      ],
+      "id": "dbe1b193-618b-4491-b34e-a01657ff51c8",
+      "name": "Configurar búsqueda Laborum"
+    },
+    {
+      "parameters": {
+        "jsCode": "const userAgents = [\n  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'\n];\nconst maxPages = 2;\nconst keywords = $('Formato Laborum y Computrabajo').first().json.keywords;\nconst css_selector = 'a.js-o-link.fc_base';\nconst pages = [];\n\nfor (let i = 0; i < keywords.length; i++) {\n  var keyword = keywords[i];\n  \n  for (let j = 1; j <= maxPages; j++) {\n    var randomUserAgent = userAgents[Math.floor(Math.random() * userAgents.length)];\n    var delay = (Math.floor(Math.random() * 3000) + 2000) / 1000;\n    \n    pages.push({\n      json: {\n        randomUserAgent,\n        delay,\n        keyword,\n        page: j,\n        css_selector\n      }\n    });\n  }\n}\n\nreturn pages;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2416,
+        448
+      ],
+      "id": "77c2dbea-d435-48e7-ba88-2cbb4529f879",
+      "name": "Configurar búsqueda Computrabajo"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2176,
+        224
+      ],
+      "id": "a021fd97-0303-4288-b1c3-a01b35acd628",
+      "name": "Loop Over Items Laborum"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "url",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        240
+      ],
+      "id": "8ad374fe-372e-4e27-a09b-f341523c8c5c",
+      "name": "Separar links Laborum",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05c36f0b-7184-452d-b9e3-705318947326",
+              "name": "url",
+              "value": "=https://www.laborum.cl{{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "21a39bed-4f03-4af1-bee0-e51bfb6ef675",
+              "name": "keyword",
+              "value": "={{ $('Loop Over Items Laborum').item.json.keyword }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1488,
+        240
+      ],
+      "id": "d9ff8eb6-b4bb-4b66-b320-2c1a834c60bf",
+      "name": "Completar links Laborum",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "url",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        464
+      ],
+      "id": "6dda0314-4bd4-407d-8e7e-cf900800d336",
+      "name": "Separar links Computrabajo",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05c36f0b-7184-452d-b9e3-705318947326",
+              "name": "url",
+              "value": "=https://cl.computrabajo.com{{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "54cd430a-c376-41c6-8b21-08703e82dc4c",
+              "name": "keyword",
+              "value": "={{ $('Loop Over Items Computrabajo').item.json.keyword }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1488,
+        464
+      ],
+      "id": "016f76bf-20ae-4608-a5da-e95b67ed7d7c",
+      "name": "Completar links Computrabajo",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const userAgents = [\n  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'\n];\nconst maxPages = 1;\nconst keywords = $('Formato Trabajando.com').first().json.keywords;\nconst css_selector = 'a[data-v-f36eb72e]';\nconst pages = [];\n\nfor (let i = 0; i < keywords.length; i++) {\n  var keyword = keywords[i];\n  \n  for (let j = 1; j <= maxPages; j++) {\n    var randomUserAgent = userAgents[Math.floor(Math.random() * userAgents.length)];\n    var delay = (Math.floor(Math.random() * 3000) + 2000) / 1000;\n    \n    pages.push({\n      json: {\n        randomUserAgent,\n        delay,\n        keyword,\n        page: j,\n        css_selector\n      }\n    });\n  }\n}\n\nreturn pages;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2416,
+        688
+      ],
+      "id": "5e9f603b-de58-4f9f-b1c8-c6366915e650",
+      "name": "Configurar búsqueda Trabajando.com"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2176,
+        448
+      ],
+      "id": "18237846-d30d-426c-aca6-944dd1d1b037",
+      "name": "Loop Over Items Computrabajo"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2176,
+        688
+      ],
+      "id": "b1da9e8c-d090-411d-b91e-0819074ba8e1",
+      "name": "Loop Over Items Trabajando.com"
+    },
+    {
+      "parameters": {
+        "command": "=cd /home/node && node -e \"\nconst puppeteer = require('puppeteer');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    headless: true,\n    executablePath: '/usr/bin/chromium-browser',\n    args: [\n      '--no-sandbox',\n      '--disable-setuid-sandbox',\n      '--disable-dev-shm-usage',\n      '--disable-blink-features=AutomationControlled',\n    ]\n  });\n  \n  const page = await browser.newPage();\n\n  // Establece un User-Agent de navegador real\n  await page.setUserAgent('{{ $json.randomUserAgent }}');\n\n  // Evita que el sitio detecte Puppeteer\n  await page.evaluateOnNewDocument(() => {\n    Object.defineProperty(navigator, 'webdriver', { get: () => false });\n  });\n\n  const url = 'https://www.trabajando.cl/trabajo-empleo/{{ $json.keyword }}';\n\n  try {\n    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });\n    \n    // Obtener el HTML de la página\n    const html = await page.content();\n    console.log(html);\n    \n  } catch (error) {\n    console.error('Error:', error.message);\n    process.exitCode = 1;\n  } finally {\n    await browser.close();\n  }\n})();\n\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        704
+      ],
+      "id": "3dfe422e-0b32-4e82-83b4-d1a9d68b6977",
+      "name": "HTTP Request Trabajando.com"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "stdout",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "url",
+              "cssSelector": "={{ $('Loop Over Items Trabajando.com').item.json.css_selector }}",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -1824,
+        704
+      ],
+      "id": "02777201-fa9a-4ee5-bfe3-5017b8b81d96",
+      "name": "Extraer links Trabajando.com",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "url",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        704
+      ],
+      "id": "cbb8abfd-b9f2-4bef-9f13-3e6e84c65cec",
+      "name": "Separar links Trabajando.com",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05c36f0b-7184-452d-b9e3-705318947326",
+              "name": "url",
+              "value": "=https://www.trabajando.cl{{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "54cd430a-c376-41c6-8b21-08703e82dc4c",
+              "name": "keyword",
+              "value": "={{ $('Loop Over Items Trabajando.com').item.json.keyword }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1488,
+        704
+      ],
+      "id": "1497c40e-fdca-4878-9120-75a395a7f311",
+      "name": "Completar links Trabajando.com",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Configurar búsqueda Computrabajo').item.json.delay }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        464
+      ],
+      "id": "123a9766-7622-481e-8751-12de8603cc16",
+      "name": "Wait Computrabajo",
+      "webhookId": "b08deadd-711e-4c0d-a547-ca396860ba40",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Configurar búsqueda Trabajando.com').item.json.delay }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        704
+      ],
+      "id": "1b2cea5d-1f35-4cb0-a9b6-ab66ab98bcc3",
+      "name": "Wait Trabajando.com",
+      "webhookId": "b08deadd-711e-4c0d-a547-ca396860ba40",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = $('Separar y crear array keywords').first().json.keywords;\n\nconst formatted = keywords.map(k =>\n  \"practica%20\" + k.replace(/\\s+/g, \"%20\")\n);\n\nreturn [{ json: { keywords: formatted }}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2864,
+        576
+      ],
+      "id": "ba3946f6-4a38-45a5-97d1-425e6a669dcd",
+      "name": "Formato Trabajando.com"
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = $('Separar y crear array keywords').first().json.keywords;\n\nconst formatted = keywords.map(k =>\n  \"practica+\" + k.replace(/\\s+/g, \"+\")\n);\n\nreturn [{ json: { keywords: formatted }}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2656,
+        576
+      ],
+      "id": "56cb0a8d-2e4f-423f-bed1-a907cd8cdfd2",
+      "name": "Formato Chiletrabajos"
+    },
+    {
+      "parameters": {
+        "jsCode": "const userAgents = [\n  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',\n  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'\n];\nconst maxPages = 1;\nconst keywords = $input.first().json.keywords;\nconst css_selector = 'a.font-weight-bold';\nconst pages = [];\n\nfor (let i = 0; i < keywords.length; i++) {\n  var keyword = keywords[i];\n  \n  for (let j = 1; j <= maxPages; j++) {\n    var randomUserAgent = userAgents[Math.floor(Math.random() * userAgents.length)];\n    var delay = (Math.floor(Math.random() * 3000) + 2000) / 1000;\n    \n    pages.push({\n      json: {\n        randomUserAgent,\n        delay,\n        keyword,\n        page: j,\n        css_selector\n      }\n    });\n  }\n}\n\nreturn pages;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2416,
+        928
+      ],
+      "id": "a623ab90-41a0-4b77-bb65-aac98687a34e",
+      "name": "Configurar búsqueda Chiletrabajos"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2176,
+        928
+      ],
+      "id": "98859a28-5efa-4093-8d3a-1b63293e8f88",
+      "name": "Loop Over Items Chiletrabajos"
+    },
+    {
+      "parameters": {
+        "command": "=cd /home/node && node -e \"\nconst puppeteer = require('puppeteer');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    headless: true,\n    executablePath: '/usr/bin/chromium-browser',\n    args: [\n      '--no-sandbox',\n      '--disable-setuid-sandbox',\n      '--disable-dev-shm-usage',\n      '--disable-blink-features=AutomationControlled',\n    ]\n  });\n  \n  const page = await browser.newPage();\n\n  // Establece un User-Agent de navegador real\n  await page.setUserAgent('{{ $json.randomUserAgent }}');\n\n  // Evita que el sitio detecte Puppeteer\n  await page.evaluateOnNewDocument(() => {\n    Object.defineProperty(navigator, 'webdriver', { get: () => false });\n  });\n\n  const url = 'https://www.chiletrabajos.cl/encuentra-un-empleo?2={{ $json.keyword }}';\n\n  try {\n    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });\n\n    // Obtener el HTML de la página\n    const html = await page.content();\n    console.log(html);\n    \n  } catch (error) {\n    console.error('Error:', error.message);\n    process.exitCode = 1;\n  } finally {\n    await browser.close();\n  }\n})();\n\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        944
+      ],
+      "id": "e2fb3fbe-02a6-4c05-9fe9-2c426692d0fe",
+      "name": "HTTP Request Chiletrabajos"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "dataPropertyName": "stdout",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "url",
+              "cssSelector": "={{ $('Loop Over Items Chiletrabajos').item.json.css_selector }}",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -1824,
+        944
+      ],
+      "id": "0cfb829b-4166-40f8-8510-41c886c35626",
+      "name": "Extraer links Chiletrabajos",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "url",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        944
+      ],
+      "id": "4ad1b193-ad5e-4c8f-84c9-79c1cfbaf90f",
+      "name": "Separar links Chiletrabajos",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05c36f0b-7184-452d-b9e3-705318947326",
+              "name": "url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "54cd430a-c376-41c6-8b21-08703e82dc4c",
+              "name": "keyword",
+              "value": "={{ $('Loop Over Items Chiletrabajos').item.json.keyword }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1504,
+        944
+      ],
+      "id": "c0904089-87e2-4138-a974-01ce7d34d154",
+      "name": "Completar links Chiletrabajos",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Configurar búsqueda Chiletrabajos').item.json.delay }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        944
+      ],
+      "id": "6576b3e7-69b2-4da2-89f7-cf1a2113eafc",
+      "name": "Wait Chiletrabajos",
+      "webhookId": "b08deadd-711e-4c0d-a547-ca396860ba40",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1088,
+        528
+      ],
+      "id": "60f26073-a617-4eb5-95fc-1c75e2b42406",
+      "name": "Unir resultados"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -704,
+        560
+      ],
+      "id": "9d5bd9b3-3b85-4b82-af07-728af038c869",
+      "name": "Eliminar duplicados"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "db4cce84-37c5-423d-b021-afc1095b3547",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        560
+      ],
+      "id": "9ceb26b4-0927-4fb4-916c-54c82c28781e",
+      "name": "Hay ofertas nuevas"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        608,
+        480
+      ],
+      "id": "c8993a92-27aa-4402-ae44-10c2f6dbfa34",
+      "name": "Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "vUvEBtVkOh3DcLlQ",
+          "name": "Buscador de prácticas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        240,
+        336
+      ],
+      "id": "8a0cebef-7fa7-4d2b-be03-a8c44aa244eb",
+      "name": "Loop Over Items Extraer info"
+    },
+    {
+      "parameters": {
+        "command": "=cd /home/node && node -e \"\nconst puppeteer = require('puppeteer');\n\n(async () => {\n  const browser = await puppeteer.launch({\n    headless: true,\n    executablePath: '/usr/bin/chromium-browser',\n    args: [\n      '--no-sandbox',\n      '--disable-setuid-sandbox',\n      '--disable-dev-shm-usage',\n      '--disable-blink-features=AutomationControlled',\n    ]\n  });\n  \n  const page = await browser.newPage();\n\n  // Establece un User-Agent de navegador real\n  await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');\n\n  // Evita que el sitio detecte Puppeteer\n  await page.evaluateOnNewDocument(() => {\n    Object.defineProperty(navigator, 'webdriver', { get: () => false });\n  });\n\n  const url = '{{ $json.url }}';\n\n  try {\n    await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 });\n    \n    // Obtener el HTML de la página\n    const html = await page.content();\n    console.log(html);\n    \n  } catch (error) {\n    console.error('Error:', error.message);\n    process.exitCode = 1;\n  } finally {\n    await browser.close();\n  }\n})();\n\"\n"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        432,
+        352
+      ],
+      "id": "87f93217-3129-4fdd-9b71-8a3fb75b3ecd",
+      "name": "HTTP Request Links"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 777823755,
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=777823755"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2128,
+        576
+      ],
+      "id": "bc3fea27-7fbc-4c1c-9b86-f4ae4df5c5f3",
+      "name": "Obtener usuarios1",
+      "executeOnce": true,
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2608,
+        576
+      ],
+      "id": "2367a3f5-e92c-4763-8a9e-d48b36a81e5d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const keywords = item.json.Keywords;\n  const keywords_correo = item.json.Keywords;\n  const nombre = item.json.Nombre_usuario;\n  const email = item.json.Email;\n\n  const keywordArray = keywords\n    .split(\",\")\n    .map(k => k.trim())\n    .filter(k => k.length > 0);\n\n  for (const keyword of keywordArray) {\n    results.push({\n      json: {\n        keyword,\n        keywords_correo,\n        nombre_user: nombre,\n        correo_user: email\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        240
+      ],
+      "id": "a404e542-c5ef-461d-9387-21f086654d7c",
+      "name": "Parsear info usuario",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"titulo\": \"{{ $json.Titulo }}\",\n  \"empresa\": \"{{ $json.Empresa }}\",\n  \"modalidad\": \"{{ $json.Modalidad }}\",\n  \"ubicacion\": \"{{ $json['Ubicación'] }}\",\n  \"link\": \"{{ $json.Link }}\",\n  \"resumen\": \"{{ $json.Resumen_breve }}\",\n  \"requisitos\": \"{{ $json.Requisitos }}\",\n  \"keyword\": \"{{ $json.Keyword }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1520,
+        400
+      ],
+      "id": "6c223478-ca4e-4168-aa8b-55db6fef40aa",
+      "name": "Renombrar variables"
+    },
+    {
+      "parameters": {
+        "jsCode": "const grouped = {};\n\nfor (const item of $input.all()) {\n  const kw = item.json.keyword;\n  if (!grouped[kw]) grouped[kw] = [];\n  grouped[kw].push(item.json);\n}\n\nreturn Object.keys(grouped).map(k => ({ json: { keyword: k, oportunidades: grouped[k] }}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        400
+      ],
+      "id": "d864534f-e425-4dc8-9e4e-bcc2d8f93255",
+      "name": "Unir por keyword"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(item => {\n  const data = item.json;\n\n  // Normalizar: si no existe \"oportunidades\", crear array vacío\n  if (!Array.isArray(data.oportunidades)) {\n    data.oportunidades = [];\n  }\n\n  return data;\n});\n\nconst grouped = {};\n\nfor (const data of items) {\n  const { nombre_user, correo_user, oportunidades, keyword } = data;\n\n  const key = `${nombre_user}__${correo_user}`;\n\n  if (!grouped[key]) {\n    grouped[key] = {\n      nombre_user,\n      correo_user,\n      keywords: [],\n      oportunidades: []\n    };\n  }\n\n  if (keyword && !grouped[key].keywords.includes(keyword)) {\n    grouped[key].keywords.push(keyword);\n  }\n\n  // Agregar oportunidades si hay (si no hay, simplemente no agrega nada)\n  if (oportunidades.length > 0) {\n    grouped[key].oportunidades.push(...oportunidades);\n  }\n}\n\nreturn Object.values(grouped).map(user => ({ json: user }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        320
+      ],
+      "id": "6ecef79f-3152-4a8a-b983-f386c19e84d6",
+      "name": "Unir por usuario"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "88d31757-225b-42e5-89a3-00d5cd706f8d",
+              "leftValue": "={{ $json.oportunidades }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2336,
+        320
+      ],
+      "id": "d86edb02-413c-4702-8c3f-12f0cb2a3452",
+      "name": "Array oportunidades está vacío",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tomar todos los items del input\nconst inputItems = $input.all();\n\n// Lista final de items procesados\nconst output = [];\n\nfor (const item of inputItems) {\n\n  const data = item.json;\n\n  // Extraer valores del item\n  const keywordsString = data.Keywords || \"\";\n  const nombre = data.Nombre_usuario;\n  const correo = data.Email;\n\n  // Convertir Keywords en array\n  const keywordArray = keywordsString\n    .split(',')\n    .map(k => k.trim())\n    .filter(k => k.length > 0);\n\n  // Crear item formateado y agregarlo al output\n  output.push({\n    json: {\n      nombre_user: nombre,\n      correo_user: correo,\n      keywords: keywordArray,\n      oportunidades: []\n    }\n  });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        576
+      ],
+      "id": "f03a2eb3-bb43-4c5c-8187-3ff003905523",
+      "name": "Separar y crear array keywords1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\nconst output = [];\n\nfor (const item of inputItems) {\n\n  const data = item.json;\n\n  // Extraer valores del item\n  const keywordArray = data.keywords;\n  const nombre = data.nombre_user;\n  const correo = data.correo_user;\n\n  // Convertir array → string separado por comas\n  const keywordsJoined = keywordArray.join(', ');\n\n  // Crear item final\n  output.push({\n    json: {\n      nombre_user: nombre,\n      correo_user: correo,\n      keywords: keywordsJoined\n    }\n  });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        592
+      ],
+      "id": "1063f4e6-352d-426c-aeb6-d371ab221950",
+      "name": "String keywords"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3136,
+        592
+      ],
+      "id": "25d8c1b7-2ed4-42c1-b3dc-c1527e3d5dee",
+      "name": "Wait correos",
+      "webhookId": "84a1393b-3a0a-4d39-a4ed-9753e624b7fe"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3472,
+        320
+      ],
+      "id": "52222b97-6d72-444f-a728-9a28737daa66",
+      "name": "Wait correos 2",
+      "webhookId": "84a1393b-3a0a-4d39-a4ed-9753e624b7fe"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItems = $input.all();\nconst output = [];\n\nfor (const item of inputItems) {\n\n  const data = item.json;\n\n  // Extraer valores del item\n  const keywordArray = data.keywords;\n  const nombre = data.nombre_user;\n  const correo = data.correo_user;\n\n  // Convertir array → string separado por comas\n  const keywordsJoined = keywordArray.join(', ');\n\n  // Crear item final\n  output.push({\n    json: {\n      nombre_user: nombre,\n      correo_user: correo,\n      keywords: keywordsJoined\n    }\n  });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        320
+      ],
+      "id": "8ec954db-0874-4eb7-bd36-8867f70ea40c",
+      "name": "String keywords 2"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 777823755,
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=777823755"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        880
+      ],
+      "id": "5de0ee01-37f7-4537-bf2b-344472005183",
+      "name": "Obtener usuarios2",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d10357c3-432a-455f-b0af-96113ea363ff",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        880
+      ],
+      "id": "7bf9425c-c317-426e-a104-aa458755b3e6",
+      "name": "El correo ya existe en la base de datos"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 777823755,
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=777823755"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre_usuario": "={{ $('Formato base de datos').item.json.nombre }}",
+            "Email": "={{ $('Formato base de datos').item.json.email }}",
+            "Keywords": "={{ $('Formato base de datos').item.json.keywords }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Nombre_usuario",
+              "displayName": "Nombre_usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        784
+      ],
+      "id": "55ddaf8f-e5ae-4216-aeb5-e7388d4901d6",
+      "name": "Modifica al usuario en la base de datos",
+      "executeOnce": false,
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs",
+          "mode": "list",
+          "cachedResultName": "Base de datos experimental",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 777823755,
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30E9iZl40LogXw3Uy33KZWKFgu4WUvuU5iohg7ivbs/edit#gid=777823755"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre_usuario": "={{ $('Formato base de datos').item.json.nombre }}",
+            "Email": "={{ $('Formato base de datos').item.json.email }}",
+            "Keywords": "={{ $('Formato base de datos').item.json.keywords }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre_usuario",
+              "displayName": "Nombre_usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        960
+      ],
+      "id": "afb38065-2227-4eb6-bf92-cd4e69991603",
+      "name": "Regsitra al usuario en la base de datos",
+      "executeOnce": false,
+      "credentials": {
+        "googleApi": {
+          "id": "DlXlU9IZ40jS6Dda",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "buscadordepracticas@gmail.com",
+        "toEmail": "={{ $('Loop Over Items3').item.json.correo_user }}",
+        "subject": "Reporte semanal de practicas",
+        "html": "=<!DOCTYPE html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Reporte Semanal de Ofertas de Práctica</title>\n    <style>\n      body {\n        font-family: Roboto, sans-serif;\n        margin: 40px;\n        line-height: 1.6;\n        color: #444;\n      }\n      h1 {\n        color: #333;\n        border-bottom: 2px solid #007acc;\n        padding-bottom: 10px;\n      }\n      h2 {\n        color: #333;\n        margin-top: 30px;\n      }\n      h3 {\n        color: #444;\n      }\n      p {\n        color: #444;\n      }\n      .highlight {\n        background-color: #f5faff;\n        padding: 15px;\n        border-left: 6px solid #506fad;\n        margin: 20px 0;\n      }\n      .compacto_arriba {\n        margin-top: 0;\n      }\n      .compacto_abajo {\n        margin-bottom: 5px;\n      }\n    </style>\n  </head>\n  <body>\n    <h1>📨 Reporte Semanal de Ofertas de Práctica</h1>\n  \n    <h3 class='compacto_abajo'>Buenos días {{ $('String keywords 2').item.json.nombre_user }} 🎓<br></h3>\n    <p class='compacto_arriba'>💡<strong>Ya puedes revisar las novedades</strong> en prácticas profesionales especialmente seleccionadas para ti sobre \"{{ $('String keywords 2').item.json.keywords }}\" en el archivo adjunto.</p>\n\n    <div class='highlight'>\n      <h2 class='compacto_arriba'>📚 Consejos para Postular</h2>\n      <h3>🛠️ Prepárate para el Éxito</h3>\n      <ul>\n        <li><strong>Actualiza tu CV</strong> - Incluye tus proyectos más recientes</li>\n        <li><strong>Practica entrevistas</strong> - La preparación es clave</li>\n        <li><strong>Personaliza cada aplicación</strong> - Investiga cada empresa</li>\n      </ul>\n    </div>\n  </body>\n</html>",
+        "options": {
+          "attachments": "Reporte_ofertas_semanales.pdf"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3312,
+        320
+      ],
+      "id": "9bccaaf8-b514-4fc5-9472-f7b6356f46d1",
+      "name": "Send email1",
+      "webhookId": "b3f68f55-0875-430f-a0c9-46ee2f0f785e",
+      "retryOnFail": true,
+      "credentials": {
+        "smtp": {
+          "id": "ngZ9XYj9dtTRJlDU",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "buscadordepracticas@gmail.com",
+        "toEmail": "={{ $('Loop Over Items').item.json.correo_user }}",
+        "subject": "Reporte semanal de practicas",
+        "html": "=<!DOCTYPE html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Reporte Semanal de Ofertas de Práctica</title>\n    <style>\n      body {\n        font-family: Roboto, sans-serif;\n        margin: 40px;\n        line-height: 1.6;\n        color: #444;\n      }\n      h1 {\n        color: #333;\n        border-bottom: 2px solid #007acc;\n        padding-bottom: 10px;\n      }\n      h2 {\n        color: #333;\n        margin-top: 30px;\n      }\n      h3 {\n        color: #444;\n      }\n      p {\n        color: #444;\n      }\n      .highlight {\n        background-color: #f5faff;\n        padding: 15px;\n        border-left: 6px solid #506fad;\n        margin: 20px 0;\n      }\n      .compacto_arriba {\n        margin-top: 0;\n      }\n      .compacto_abajo {\n        margin-bottom: 5px;\n      }\n    </style>\n  </head>\n  <body>\n    <h1>📨 Reporte Semanal de Ofertas de Práctica</h1>\n  \n    <h3 class='compacto_abajo'>Buenos días {{ $json.nombre_user }} 🎓<br></h3>\n    <p class='compacto_arriba compacto_abajo'>❌ <strong>Ups, no se encontraron nuevas prácticas profesionales</strong> bajo las palabras \"{{ $json.keywords }}\" esta semana.</p>\n    <p class='compacto_arriba'>Mantente atento/a las próximas semanas para no perderte de las nuevas oportunidades.</p>\n\n    <div class='highlight'>\n      <h2 class='compacto_arriba'>📚 Consejos para Postular</h2>\n      <h3>🛠️ Prepárate para el Éxito</h3>\n      <ul>\n        <li><strong>Actualiza tu CV</strong> - Incluye tus proyectos más recientes</li>\n        <li><strong>Practica entrevistas</strong> - La preparación es clave</li>\n        <li><strong>Personaliza cada aplicación</strong> - Investiga cada empresa</li>\n      </ul>\n    </div>\n  </body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        592
+      ],
+      "id": "fbe42ce0-492f-4ef2-b613-0f482e5848aa",
+      "name": "Send email2",
+      "webhookId": "b3f68f55-0875-430f-a0c9-46ee2f0f785e",
+      "retryOnFail": true,
+      "credentials": {
+        "smtp": {
+          "id": "ngZ9XYj9dtTRJlDU",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Obtener usuarios": {
+      "main": [
+        [
+          {
+            "node": "Parsear info usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir prácticas y usuarios": {
+      "main": [
+        [
+          {
+            "node": "Unir por usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar HTML completo sin emojis": {
+      "main": [
+        [
+          {
+            "node": "Convert HTML content to PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "String keywords 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Mapear datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Extraer info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit para no gastar creditos (BORRAR DESPUES)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Extraer info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar errores": {
+      "main": [
+        [
+          {
+            "node": "Eliminar duplicados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapear datos": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Almacenar prácticas": {
+      "main": [
+        [
+          {
+            "node": "Obtener usuarios",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Renombrar variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook formulario de usuario": {
+      "main": [
+        [
+          {
+            "node": "Formato base de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Obtener keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert HTML content to PDF": {
+      "main": [
+        [
+          {
+            "node": "Send email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Laborum": {
+      "main": [
+        [
+          {
+            "node": "Extraer links Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato base de datos": {
+      "main": [
+        [
+          {
+            "node": "Obtener usuarios2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato Laborum y Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Formato Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Extraer links Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer links Laborum": {
+      "main": [
+        [
+          {
+            "node": "Separar links Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer links Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Separar links Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Laborum": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener keywords": {
+      "main": [
+        [
+          {
+            "node": "Separar y crear array keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar y crear array keywords": {
+      "main": [
+        [
+          {
+            "node": "Formato Laborum y Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar búsqueda Laborum": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar búsqueda Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items Laborum": {
+      "main": [
+        [
+          {
+            "node": "Unir resultados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar links Laborum": {
+      "main": [
+        [
+          {
+            "node": "Completar links Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completar links Laborum": {
+      "main": [
+        [
+          {
+            "node": "Wait Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar links Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Completar links Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completar links Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Wait Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar búsqueda Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Unir resultados",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Unir resultados",
+            "type": "main",
+            "index": 2
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Extraer links Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer links Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Separar links Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar links Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Completar links Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completar links Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Wait Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Computrabajo": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Computrabajo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Trabajando.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato Trabajando.com": {
+      "main": [
+        [
+          {
+            "node": "Formato Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Configurar búsqueda Chiletrabajos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Configurar búsqueda Trabajando.com",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Configurar búsqueda Computrabajo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Configurar búsqueda Laborum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar búsqueda Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Unir resultados",
+            "type": "main",
+            "index": 3
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Extraer links Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer links Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Separar links Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar links Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Completar links Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Completar links Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Wait Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Chiletrabajos": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items Chiletrabajos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir resultados": {
+      "main": [
+        [
+          {
+            "node": "Filtrar errores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eliminar duplicados": {
+      "main": [
+        [
+          {
+            "node": "Hay ofertas nuevas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay ofertas nuevas": {
+      "main": [
+        [
+          {
+            "node": "Limit para no gastar creditos (BORRAR DESPUES)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obtener usuarios1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items Extraer info": {
+      "main": [
+        [
+          {
+            "node": "Almacenar prácticas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Links": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener usuarios1": {
+      "main": [
+        [
+          {
+            "node": "Separar y crear array keywords1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "String keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear info usuario": {
+      "main": [
+        [
+          {
+            "node": "Unir prácticas y usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Renombrar variables": {
+      "main": [
+        [
+          {
+            "node": "Unir por keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir por keyword": {
+      "main": [
+        [
+          {
+            "node": "Unir prácticas y usuarios",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir por usuario": {
+      "main": [
+        [
+          {
+            "node": "Array oportunidades está vacío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Array oportunidades está vacío": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar y crear array keywords1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "String keywords": {
+      "main": [
+        [
+          {
+            "node": "Send email2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait correos": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait correos 2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "String keywords 2": {
+      "main": [
+        [
+          {
+            "node": "Generar HTML completo sin emojis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener usuarios2": {
+      "main": [
+        [
+          {
+            "node": "El correo ya existe en la base de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "El correo ya existe en la base de datos": {
+      "main": [
+        [
+          {
+            "node": "Modifica al usuario en la base de datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regsitra al usuario en la base de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regsitra al usuario en la base de datos": {
+      "main": [
+        []
+      ]
+    },
+    "Send email2": {
+      "main": [
+        [
+          {
+            "node": "Wait correos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email1": {
+      "main": [
+        [
+          {
+            "node": "Wait correos 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a50b52f9-f764-4600-9d9a-8bd67c9ce760",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2f983e8d470039ad1ea373e44cf7ed852ff312a1b58b5571e6be2bc849edad25"
+  },
+  "id": "rDaeW1nX4RtMZOui",
+  "tags": []
+}
